@@ -1,0 +1,636 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GameZone - Play Games</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #090d1b;
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+header {
+    background: #11182c;
+    padding: 20px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #273453;
+}
+
+.logo {
+    color: #00f5ff;
+    font-size: 28px;
+    font-weight: bold;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin-left: 20px;
+}
+
+.hero {
+    text-align: center;
+    padding: 65px 15px;
+    background: linear-gradient(120deg,#111c40,#32135c);
+}
+
+.hero h1 {
+    font-size: 42px;
+    margin-bottom: 15px;
+}
+
+.hero span {
+    color: #00f5ff;
+}
+
+.hero p {
+    color: #c8c8d8;
+    margin-bottom: 25px;
+}
+
+.search {
+    padding: 13px;
+    width: 280px;
+    max-width: 80%;
+    border: none;
+    border-radius: 8px;
+}
+
+.games {
+    padding: 40px 7%;
+}
+
+.games h2 {
+    margin-bottom: 25px;
+    font-size: 28px;
+}
+
+.game-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+    gap: 22px;
+}
+
+.game-card {
+    background: #151e35;
+    border: 1px solid #273b60;
+    border-radius: 15px;
+    padding: 25px;
+    text-align: center;
+    transition: 0.3s;
+}
+
+.game-card:hover {
+    transform: translateY(-8px);
+    border-color: #00f5ff;
+    box-shadow: 0 0 20px #00f5ff33;
+}
+
+.game-icon {
+    font-size: 55px;
+    margin-bottom: 15px;
+}
+
+.game-card h3 {
+    margin-bottom: 10px;
+}
+
+.game-card p {
+    color: #aab3c8;
+    font-size: 14px;
+    margin-bottom: 20px;
+}
+
+button {
+    background: #00d9ff;
+    color: #07111e;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+button:hover {
+    background: #00ffb3;
+}
+
+#gameArea {
+    display: none;
+    padding: 30px 15px;
+    text-align: center;
+    background: #11182c;
+    min-height: 350px;
+}
+
+#gameArea h2 {
+    margin-bottom: 20px;
+}
+
+#gameArea button {
+    margin: 7px;
+}
+
+#gameArea input {
+    padding: 12px;
+    border-radius: 6px;
+    border: none;
+    width: 150px;
+    margin: 10px;
+}
+
+#gameCanvas {
+    background: #050a16;
+    border: 2px solid #00eaff;
+    max-width: 95%;
+}
+
+.result {
+    margin: 20px;
+    font-size: 20px;
+    color: #00ffb3;
+}
+
+footer {
+    background: #11182c;
+    text-align: center;
+    padding: 25px;
+    color: #aab3c8;
+    margin-top: 30px;
+}
+
+@media(max-width:600px) {
+    header {
+        flex-direction: column;
+        gap: 15px;
+    }
+    .hero h1 {
+        font-size: 30px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">🎮 GameZone</div>
+    <nav>
+        <a href="#">Home</a>
+        <a href="#games">Games</a>
+    </nav>
+</header>
+
+<section class="hero">
+    <h1>WELCOME TO <span>GAMEZONE</span></h1>
+    <p>Play exciting mini games anytime, anywhere!</p>
+    <input class="search" id="search" placeholder="Search games..."
+    oninput="searchGames()">
+</section>
+
+<section class="games" id="games">
+    <h2>🔥 Popular Games</h2>
+
+    <div class="game-grid" id="gameGrid">
+
+        <div class="game-card">
+            <div class="game-icon">🐦</div>
+            <h3>Flappy Bird</h3>
+            <p>Fly through the pipes and beat your high score.</p>
+            <button onclick="startGame('bird')">PLAY NOW</button>
+        </div>
+
+        <div class="game-card">
+            <div class="game-icon">🏓</div>
+            <h3>Ping Pong</h3>
+            <p>Play against the computer and score points.</p>
+            <button onclick="startGame('pong')">PLAY NOW</button>
+        </div>
+
+        <div class="game-card">
+            <div class="game-icon">✊</div>
+            <h3>Rock Paper Scissors</h3>
+            <p>Challenge the computer in this classic game.</p>
+            <button onclick="startGame('rps')">PLAY NOW</button>
+        </div>
+
+        <div class="game-card">
+            <div class="game-icon">🔢</div>
+            <h3>Number Guess</h3>
+            <p>Guess the secret number between 1 and 100.</p>
+            <button onclick="startGame('guess')">PLAY NOW</button>
+        </div>
+
+        <div class="game-card">
+            <div class="game-icon">🐍</div>
+            <h3>Snake Game</h3>
+            <p>Eat food and grow your snake without crashing.</p>
+            <button onclick="startGame('snake')">PLAY NOW</button>
+        </div>
+
+    </div>
+</section>
+
+<section id="gameArea">
+    <h2 id="gameTitle">Game</h2>
+    <div id="gameContent"></div>
+    <br>
+    <button onclick="stopGame()">⬅ BACK TO GAMES</button>
+</section>
+
+<footer>
+    <p>© 2026 GameZone | Made with ❤️ for Gamers</p>
+</footer>
+
+<script>
+
+let gameTimer = null;
+let animationId = null;
+
+function stopGame() {
+    clearInterval(gameTimer);
+    cancelAnimationFrame(animationId);
+    gameTimer = null;
+    animationId = null;
+
+    document.getElementById("gameArea").style.display = "none";
+    document.getElementById("games").style.display = "block";
+}
+
+function startGame(game) {
+    stopGame();
+
+    document.getElementById("games").style.display = "none";
+    document.getElementById("gameArea").style.display = "block";
+
+    const content = document.getElementById("gameContent");
+    content.innerHTML = "";
+
+    if(game === "bird") birdGame();
+    if(game === "pong") pongGame();
+    if(game === "rps") rpsGame();
+    if(game === "guess") guessGame();
+    if(game === "snake") snakeGame();
+
+    document.getElementById("gameArea").scrollIntoView({
+        behavior: "smooth"
+    });
+}
+
+// ROCK PAPER SCISSORS
+
+function rpsGame() {
+    document.getElementById("gameTitle").innerText =
+        "✊ Rock Paper Scissors";
+
+    document.getElementById("gameContent").innerHTML = `
+        <h3>Choose Your Move!</h3>
+        <br>
+        <button onclick="playRPS('Rock')">✊ Rock</button>
+        <button onclick="playRPS('Paper')">✋ Paper</button>
+        <button onclick="playRPS('Scissors')">✌ Scissors</button>
+        <div class="result" id="rpsResult"></div>
+        <h3 id="rpsScore">You: 0 | Computer: 0</h3>
+    `;
+
+    window.rpsYou = 0;
+    window.rpsComputer = 0;
+}
+
+function playRPS(player) {
+    let choices = ["Rock","Paper","Scissors"];
+    let computer = choices[Math.floor(Math.random()*3)];
+    let result = "";
+
+    if(player === computer) {
+        result = "It's a Draw!";
+    } else if(
+        (player === "Rock" && computer === "Scissors") ||
+        (player === "Paper" && computer === "Rock") ||
+        (player === "Scissors" && computer === "Paper")
+    ) {
+        result = "🎉 You Win!";
+        window.rpsYou++;
+    } else {
+        result = "😢 Computer Wins!";
+        window.rpsComputer++;
+    }
+
+    document.getElementById("rpsResult").innerText =
+        "You: " + player + " | Computer: " + computer +
+        " | " + result;
+
+    document.getElementById("rpsScore").innerText =
+        "You: " + window.rpsYou +
+        " | Computer: " + window.rpsComputer;
+}
+
+// NUMBER GUESSING
+
+function guessGame() {
+    document.getElementById("gameTitle").innerText =
+        "🔢 Number Guessing Game";
+
+    window.secretNumber = Math.floor(Math.random()*100)+1;
+    window.guessCount = 0;
+
+    document.getElementById("gameContent").innerHTML = `
+        <h3>Guess a number between 1 and 100</h3>
+        <input type="number" id="guessInput" min="1" max="100"
+        placeholder="Your number">
+        <button onclick="checkGuess()">GUESS</button>
+        <div class="result" id="guessResult">
+            Start Guessing!
+        </div>
+        <p id="guessAttempts">Attempts: 0</p>
+    `;
+}
+
+function checkGuess() {
+    let input = document.getElementById("guessInput");
+    let n = Number(input.value);
+    let result = document.getElementById("guessResult");
+
+    if(!Number.isInteger(n) || n < 1 || n > 100) {
+        result.innerText = "Enter a number from 1 to 100!";
+        return;
+    }
+
+    window.guessCount++;
+
+    if(n === window.secretNumber) {
+        result.innerText = "🎉 Correct! You Win!";
+    } else if(n < window.secretNumber) {
+        result.innerText = "📈 Too Low! Try Higher.";
+    } else {
+        result.innerText = "📉 Too High! Try Lower.";
+    }
+
+    document.getElementById("guessAttempts").innerText =
+        "Attempts: " + window.guessCount;
+
+    input.value = "";
+}
+
+// FLAPPY BIRD
+
+function birdGame() {
+    document.getElementById("gameTitle").innerText = "🐦 Flappy Bird";
+
+    document.getElementById("gameContent").innerHTML = `
+        <p>Press SPACE or click the game to fly!</p>
+        <br>
+        <canvas id="gameCanvas" width="350" height="450"></canvas>
+        <p class="result" id="birdScore">Score: 0</p>
+        <button onclick="birdGame()">RESTART</button>
+    `;
+
+    let canvas = document.getElementById("gameCanvas");
+    let ctx = canvas.getContext("2d");
+
+    let bird = {x:70,y:200,velocity:0};
+    let pipes = [];
+    let score = 0;
+    let alive = true;
+    let frame = 0;
+
+    function flap() {
+        if(alive) bird.velocity = -6;
+    }
+
+    canvas.onclick = flap;
+    window.onkeydown = function(e) {
+        if(e.code === "Space") {
+            e.preventDefault();
+            flap();
+        }
+    };
+
+    function draw() {
+        if(!alive) return;
+
+        ctx.fillStyle = "#07152c";
+        ctx.fillRect(0,0,350,450);
+
+        bird.velocity += 0.35;
+        bird.y += bird.velocity;
+
+        ctx.fillStyle = "#ffe600";
+        ctx.beginPath();
+        ctx.arc(bird.x,bird.y,13,0,Math.PI*2);
+        ctx.fill();
+
+        if(frame % 95 === 0) {
+            let top = Math.random()*180+30;
+            pipes.push({x:350,top:top,passed:false});
+        }
+
+        ctx.fillStyle = "#00ff88";
+
+        pipes.forEach(p => {
+            p.x -= 2.5;
+            ctx.fillRect(p.x,0,45,p.top);
+            ctx.fillRect(p.x,p.top+135,45,450);
+
+            if(!p.passed && p.x+45<bird.x) {
+                p.passed = true;
+                score++;
+                document.getElementById("birdScore").innerText =
+                    "Score: "+score;
+            }
+
+            if(bird.x+10>p.x && bird.x-10<p.x+45 &&
+            (bird.y-10<p.top || bird.y+10>p.top+135)) {
+                alive = false;
+            }
+        });
+
+        pipes = pipes.filter(p => p.x > -50);
+
+        if(bird.y>440 || bird.y<0) alive = false;
+
+        frame++;
+
+        if(alive) {
+            animationId = requestAnimationFrame(draw);
+        } else {
+            ctx.fillStyle = "white";
+            ctx.font = "30px Arial";
+            ctx.fillText("GAME OVER",85,220);
+        }
+    }
+
+    draw();
+}
+
+// PING PONG
+
+function pongGame() {
+    document.getElementById("gameTitle").innerText = "🏓 Ping Pong";
+
+    document.getElementById("gameContent").innerHTML = `
+        <p>Move your mouse over the canvas to control your paddle.</p>
+        <canvas id="gameCanvas" width="400" height="300"></canvas>
+        <h3 id="pongScore" class="result">You: 0 | Computer: 0</h3>
+        <button onclick="pongGame()">RESTART</button>
+    `;
+
+    let canvas = document.getElementById("gameCanvas");
+    let ctx = canvas.getContext("2d");
+
+    let y = 120;
+    let cy = 120;
+    let x = 200;
+    let by = 150;
+    let dx = 4;
+    let dy = 3;
+    let you = 0;
+    let computer = 0;
+
+    canvas.onmousemove = function(e) {
+        let rect = canvas.getBoundingClientRect();
+        y = (e.clientY-rect.top)*canvas.height/rect.height-40;
+        y = Math.max(0,Math.min(220,y));
+    };
+
+    function draw() {
+        ctx.fillStyle = "#07152c";
+        ctx.fillRect(0,0,400,300);
+
+        ctx.fillStyle = "white";
+        ctx.fillRect(10,y,10,80);
+        ctx.fillRect(380,cy,10,80);
+
+        ctx.beginPath();
+        ctx.arc(x,by,8,0,Math.PI*2);
+        ctx.fill();
+
+        ctx.fillRect(199,0,2,300);
+
+        x += dx;
+        by += dy;
+
+        if(by<5 || by>295) dy *= -1;
+
+        cy += (by-40-cy)*0.08;
+
+        if(x<25 && by>y && by<y+80) dx=Math.abs(dx)*1.05;
+        if(x>375 && by>cy && by<cy+80) dx=-Math.abs(dx)*1.05;
+
+        if(x<0) {
+            computer++;
+            x=200; by=150; dx=4; dy=3;
+        }
+
+        if(x>400) {
+            you++;
+            x=200; by=150; dx=-4; dy=3;
+        }
+
+        document.getElementById("pongScore").innerText =
+            "You: "+you+" | Computer: "+computer;
+
+        animationId = requestAnimationFrame(draw);
+    }
+
+    draw();
+}
+
+// SNAKE GAME
+
+function snakeGame() {
+    document.getElementById("gameTitle").innerText = "🐍 Snake Game";
+
+    document.getElementById("gameContent").innerHTML = `
+        <p>Use arrow keys to control the snake.</p>
+        <canvas id="gameCanvas" width="400" height="400"></canvas>
+        <h3 class="result" id="snakeScore">Score: 0</h3>
+        <button onclick="snakeGame()">RESTART</button>
+    `;
+
+    let canvas = document.getElementById("gameCanvas");
+    let ctx = canvas.getContext("2d");
+
+    let snake = [{x:10,y:10}];
+    let food = {x:15,y:15};
+    let dx = 1, dy = 0;
+    let score = 0;
+    let alive = true;
+
+    window.onkeydown = function(e) {
+        if(e.key === "ArrowUp" && dy!==1) {dx=0;dy=-1;}
+        if(e.key === "ArrowDown" && dy!==-1) {dx=0;dy=1;}
+        if(e.key === "ArrowLeft" && dx!==1) {dx=-1;dy=0;}
+        if(e.key === "ArrowRight" && dx!==-1) {dx=1;dy=0;}
+    };
+
+    function draw() {
+        if(!alive) return;
+
+        let head = {x:snake[0].x+dx,y:snake[0].y+dy};
+
+        if(head.x<0 || head.x>=20 || head.y<0 || head.y>=20 ||
+        snake.some(s=>s.x===head.x && s.y===head.y)) {
+            alive = false;
+            ctx.fillStyle = "white";
+            ctx.font = "30px Arial";
+            ctx.fillText("GAME OVER",110,200);
+            return;
+        }
+
+        snake.unshift(head);
+
+        if(head.x===food.x && head.y===food.y) {
+            score++;
+            food = {
+                x:Math.floor(Math.random()*20),
+                y:Math.floor(Math.random()*20)
+            };
+            document.getElementById("snakeScore").innerText =
+                "Score: "+score;
+        } else {
+            snake.pop();
+        }
+
+        ctx.fillStyle = "#07152c";
+        ctx.fillRect(0,0,400,400);
+
+        ctx.fillStyle = "#00ff88";
+        snake.forEach(s=>ctx.fillRect(s.x*20,s.y*20,18,18));
+
+        ctx.fillStyle = "red";
+        ctx.fillRect(food.x*20,food.y*20,18,18);
+    }
+
+    gameTimer = setInterval(draw,120);
+}
+
+// SEARCH GAMES
+
+function searchGames() {
+    let value = document.getElementById("search").value.toLowerCase();
+    let cards = document.querySelectorAll(".game-card");
+
+    cards.forEach(card => {
+        card.style.display =
+            card.innerText.toLowerCase().includes(value)
+            ? "block" : "none";
+    });
+}
+
+</script>
+
+</body>
+</html>
